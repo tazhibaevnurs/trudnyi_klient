@@ -26,7 +26,7 @@ function systemPrompt(sc, ready, turn, max) {
 - better: готовая фраза, которую продавец мог сказать клиенту дословно, в прямой речи, 1–2 предложения. Не совет вроде «можно было объяснить», а сами слова.
 
 Верни только JSON, без markdown и пояснений:
-{"reply":"твоя реплика клиента","delta":0,"note":"...","better":"...","upsell":false,"status":"continue"}`;
+{"reply":"твоя реплика клиента","delta":0,"note":"комментарий продавцу на «вы»","better":"готовая фраза продавца клиенту","upsell":false,"status":"continue"}`;
 }
 
 async function llm(system, user) {

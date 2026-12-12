@@ -468,7 +468,7 @@ async function send(text){
  if(status=='continue'&&S.turn>=MAX)status='timeout';
  let reply=res.reply;
  if(status=='bought'&&res.status!='bought')reply=fill(C().win);
- if(status=='left'&&res.status!='left')reply=fill(C().lose);
+ if(status=='left')reply=fill(C().lose);
  if(status=='timeout')reply=fill(C().lose);
  await wait(250);addMsg('c',reply);S.hist.push({r:'c',t:reply});
  updateMeter();
