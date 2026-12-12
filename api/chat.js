@@ -1,5 +1,5 @@
 // Vercel serverless function: AI plays the client.
-// Env: ANTHROPIC_API_KEY or OPENAI_API_KEY (one is enough). Optional: MODEL.
+// Env: POLZA_API_KEY (polza.ai), or ANTHROPIC_API_KEY / OPENAI_API_KEY. Optional: MODEL.
 
 const cut = (s, n) => String(s ?? '').slice(0, n);
 
@@ -25,10 +25,25 @@ function systemPrompt(sc, ready, turn, max) {
 }
 
 async function llm(system, user) {
+  const polza = process.env.POLZA_API_KEY;
   const ak = process.env.ANTHROPIC_API_KEY;
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 22000);
   try {
+    if (polza) {
+      const r = await fetch('https://polza.ai/api/v1/chat/completions', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + polza },
+        body: JSON.stringify({
+          model: process.env.MODEL || 'openai/gpt-4o-mini', max_tokens: 500,
+          response_format: { type: 'json_object' },
+          messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
+        })
+      });
+      if (!r.ok) throw new Error('polza ' + r.status + ' ' + (await r.text()).slice(0, 200));
+      const d = await r.json();
+      return d.choices?.[0]?.message?.content || '';
+    }
     if (ak) {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST', signal: ctl.signal,
@@ -63,7 +78,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   let b = req.body || {};
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
-  const hasKey = !!(process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
+  const hasKey = !!(process.env.POLZA_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY);
   if (b.mode === 'ping') return res.json({ ai: hasKey });
   if (!hasKey) return res.status(503).json({ error: 'no api key' });
 
