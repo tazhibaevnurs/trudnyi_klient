@@ -458,9 +458,11 @@ async function send(text){
  addFb(delta,res.note||'');
  S.rows.push({client:lastClient,you:text,delta,note:res.note||'',better:res.better||''});
  updateMeter();
+ const rude=/дурак|туп|идиот|дебил|отстань|бред|достал|заткни/i.test(text);
  let status=res.status||'continue';
  if(S.ready>=85)status='bought';
- else if(S.ready<=8)status='left';
+ else if(S.ready<=8||rude)status='left';
+ else if(status=='left')status='continue';
  else if(status=='bought'&&S.ready<65)status='continue';
  else if(status=='bought')S.ready=Math.max(S.ready,85);
  if(status=='continue'&&S.turn>=MAX)status='timeout';
